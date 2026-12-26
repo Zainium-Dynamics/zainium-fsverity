@@ -75,14 +75,57 @@ KEY ARCHITECTURAL FIXES OVER UPSTREAM FS-VERITY (v0.2.0)
    types, traits, and function signatures.
 
 
+HASH ALGORITHM & QUANTUM SECURITY
+---------------------------------
+
+fs-verity's kernel UAPI only knows two Merkle-tree hash algorithms:
+`FS_VERITY_HASH_ALG_SHA256` (1) and `FS_VERITY_HASH_ALG_SHA512` (2), both
+defined in `<uapi/linux/fsverity.h>`. That list hasn't grown in years and
+still hadn't as of Linux 7.4, released 2026-12-20 -- checked directly against
+`include/uapi/linux/fsverity.h` and `fs/verity/hash_algs.c` in the v7.4 tag.
+A userspace tool has no way to add a third option: the kernel ioctl just
+rejects any algorithm ID it doesn't recognize, and a measurement that
+doesn't match the kernel's own hash is useless anyway. So SHA-512 is as
+strong as fs-verity gets right now.
+
+Starting with v0.4.0 this crate defaults to SHA-512 everywhere: `digest`,
+`enable`, and the plain `fs-verity <FILE>...` form all use it unless you pass
+`--alg sha256`, which you'd still want if you're working with an existing
+fs-verity deployment that was set up on SHA-256.
+
+On whether that makes this "post-quantum": SHA-256 and SHA-512 don't actually
+need replacing. Shor's algorithm is what breaks RSA and ECDSA on a quantum
+computer, and it doesn't touch hash functions -- there's no algebraic
+structure for it to attack. The quantum speedup that does apply, Grover's
+algorithm, only cuts the preimage-search exponent in half, which leaves
+SHA-256 at roughly 128-bit security and SHA-512 at roughly 256-bit against a
+quantum attacker -- both above NIST's own post-quantum baseline. The one
+place fs-verity touches asymmetric crypto at all is the optional built-in
+signature (`--sig`), and this crate doesn't build, parse, or check that
+signature itself. It just hands the kernel whatever PKCS#7 blob you give it;
+the kernel verifies it against a key in the `.fs-verity` keyring. Making
+that part post-quantum (ML-DSA/Dilithium or similar) would mean patching the
+kernel's crypto API and keyring, not this crate.
+
+One thing worth knowing before picking an algorithm purely for speed:
+SHA-512 usually beats SHA-256 in plain software on a 64-bit CPU, since it
+works in 64-bit words. But most current x86 and ARM chips accelerate
+SHA-256 in hardware (SHA-NI, ARMv8 crypto extensions) -- which the `sha2`
+crate this project depends on picks up automatically, no build flags needed
+-- and there's no equally common hardware path for SHA-512. So which
+algorithm is actually faster depends on the CPU, not the math. If raw
+throughput matters more to you than the extra security margin, benchmark
+`--alg sha256` against `--alg sha512` on your own hardware.
+
+
 COMMAND-LINE USAGE
 ------------------
 
-  # Compute a user-space fs-verity digest (SHA-256 or SHA-512)
+  # Compute a user-space fs-verity digest (default: SHA-512; pass --alg sha256 for SHA-256)
   fs-verity digest <FILE> [--alg sha256|sha512] [--block-size 4096] [--salt HEX]
 
-  # Enable fs-verity on a file via the Linux kernel ioctl
-  fs-verity enable <FILE> [--alg sha256] [--block-size 4096] [--salt HEX]
+  # Enable fs-verity on a file via the Linux kernel ioctl (default: SHA-512)
+  fs-verity enable <FILE> [--alg sha256|sha512] [--block-size 4096] [--salt HEX]
 
   # Measure the active fs-verity digest from the kernel in O(1) time
   fs-verity measure <FILE>
