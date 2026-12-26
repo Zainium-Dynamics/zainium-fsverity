@@ -15,9 +15,9 @@ use fs_verity::linux::{
 fn print_usage(prog: &str) {
     eprintln!(
         "Usage:
-  {prog} <FILE>...                                   (compute SHA-256 fs-verity digest for files)
-  {prog} digest  <FILE> [--alg sha256|sha512] [--block-size BYTES] [--salt HEX]
-  {prog} enable  <FILE> [--alg sha256|sha512] [--block-size BYTES] [--salt HEX] [--sig FILE]
+  {prog} <FILE>...                                   (compute SHA-512 fs-verity digest for files)
+  {prog} digest  <FILE> [--alg sha256|sha512] [--block-size BYTES] [--salt HEX]  (default: sha512)
+  {prog} enable  <FILE> [--alg sha256|sha512] [--block-size BYTES] [--salt HEX] [--sig FILE]  (default: sha512)
   {prog} measure <FILE>
   {prog} status  <FILE>
   {prog} dump-descriptor <FILE>"
