@@ -31,7 +31,8 @@ fsverity-utils, plus modern ABI compatibility enhancements:
     Implements the standard RustCrypto `Digest` and `std::io::Write` traits so
     build servers, package managers, and CI pipelines can compute fs-verity
     digests in chunks of any size without needing kernel or filesystem support.
-    Supports SHA-256 and SHA-512.
+    Supports SHA-256 and SHA-512, defaulting to SHA-512 (see HASH ALGORITHM
+    & QUANTUM SECURITY below for why).
 
   * Complete Linux Kernel UAPI ioctl Interface:
     - `fsverity_enable` / `fsverity_enable_config` (`FS_IOC_ENABLE_VERITY`)
