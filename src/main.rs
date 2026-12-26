@@ -4,9 +4,7 @@ use std::io::{self, BufReader, Write};
 use std::process::ExitCode;
 use std::str::FromStr;
 
-use fs_verity::{
-    DEFAULT_BLOCK_SIZE, InnerHashAlgorithm, VerityConfig, new_dyn_with_salt_and_block_size,
-};
+use fs_verity::{InnerHashAlgorithm, VerityConfig, new_dyn_with_salt_and_block_size};
 
 #[cfg(target_os = "linux")]
 use fs_verity::linux::{
@@ -182,12 +180,7 @@ fn run() -> io::Result<()> {
             Ok(())
         }
         _ => {
-            let default_cfg = VerityConfig {
-                algorithm: InnerHashAlgorithm::Sha256,
-                block_size: DEFAULT_BLOCK_SIZE,
-                salt: Vec::new(),
-                signature: None,
-            };
+            let default_cfg = VerityConfig::default();
             for path in args.iter().skip(1) {
                 compute_file_digest(path, &default_cfg)?;
             }

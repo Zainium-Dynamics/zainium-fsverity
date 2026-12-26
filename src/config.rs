@@ -38,9 +38,13 @@ pub enum InnerHashAlgorithm {
 pub type HashAlgorithm = InnerHashAlgorithm;
 
 impl Default for InnerHashAlgorithm {
+    /// Defaults to SHA-512: the strongest hash algorithm the Linux kernel's
+    /// fs-verity UAPI supports (`FS_VERITY_HASH_ALG_SHA512`), giving 256-bit
+    /// preimage resistance even against a quantum (Grover) attacker, versus
+    /// 128-bit for SHA-256.
     #[inline]
     fn default() -> Self {
-        Self::Sha256
+        Self::Sha512
     }
 }
 
@@ -156,7 +160,7 @@ pub struct VerityConfig {
 impl Default for VerityConfig {
     fn default() -> Self {
         Self {
-            algorithm: InnerHashAlgorithm::Sha256,
+            algorithm: InnerHashAlgorithm::default(),
             block_size: DEFAULT_BLOCK_SIZE,
             salt: Vec::new(),
             signature: None,
