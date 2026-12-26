@@ -1,6 +1,6 @@
 [package]
 name = "zainium-fsverity"
-version = "0.3.0"
+version = "0.4.0"
 authors = [
     "Ali Zain <alizain@zainiumdynamics.tech>",
     "Ronald Volgers <rvolgers@users.noreply.github.com>",
